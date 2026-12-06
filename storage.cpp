@@ -79,7 +79,7 @@ void requestProcessing(const string& request) {
                 try {
                     targetSet->remove(element);
                     cout << "-> " << element << endl;
-                } catch (const out_of_range&) {
+                } catch (...) {
                     cout << "Couldn't find the element!" << endl;
                 }
             } else {
@@ -122,8 +122,8 @@ void requestProcessing(const string& request) {
                 try {
                     targetStack->stackPop(itemToPop);
                     cout << "-> " << itemToPop << endl;
-                } catch (const out_of_range& e) {
-                    cout << e.what() << endl;
+                } catch (...) {
+                    cout << "No element to remove!" << endl;
                 }
             }
             break;
@@ -147,8 +147,8 @@ void requestProcessing(const string& request) {
                 try {
                     targetQueue->pop(itemToPop);
                     cout << "-> " << itemToPop << endl;
-                } catch (const out_of_range& e) {
-                    cout << e.what() << endl;
+                } catch (...) {
+                    cout << "No element to remove!" << endl;
                 }
             }
             break;
@@ -172,7 +172,7 @@ void requestProcessing(const string& request) {
                 try {
                     targetHash->remove(hashKey);
                     cout << "-> " << hashKey << endl;
-                } catch (const out_of_range&) {
+                } catch (...) {
                     cout << "Couldn't find the key!" << endl;
                 }
             } else {
@@ -186,7 +186,7 @@ void requestProcessing(const string& request) {
             if (targetHash && input >> hashKey) {
                 try {
                     cout << "-> " << targetHash->get(hashKey) << endl;
-                } catch (const out_of_range& e) {
+                } catch (...) {
                     cout << "Couldn't find the key!" << endl;
                 }
             } else {
@@ -279,7 +279,10 @@ void loadFromFile(const string& filename) {
         } 
         else if (containerType == "STACK") {
             Stack<string>* targetStack = getContainer(containerName, stacks, stackNames, stackCount);
-            string* stackBuffer = new string[elementCount > 0 ? elementCount : 1];
+            if (elementCount > 0) {
+                string* stackBuffer = new string[elementCount];
+            }
+            string* stackBuffer = new string[1];
             for (int i = 0; i < elementCount; ++i) {
                 inputStream >> stackBuffer[i];
             }
