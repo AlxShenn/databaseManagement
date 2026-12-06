@@ -26,7 +26,7 @@ public:
 
         size_t hash = 0;
         const size_t p = 37;
-        for (unsigned char letter : str) {
+        for (char letter : str) {
             hash = hash * p + letter;
         }
         return hash;
@@ -61,7 +61,7 @@ public:
 
     ~HashTable() {
         for (size_t i = 0; i < capacity; ++i) {
-            buckets[i].~Slist();
+            while (!(buckets[i].isEmpty())) buckets[i].deleteHead();
         }
         delete[] buckets;
     }
