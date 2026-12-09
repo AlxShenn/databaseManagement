@@ -7,12 +7,13 @@
 
 using namespace std;
 
+struct hashNode {
+    string key;
+    string value;
+};
+
 class HashTable {
 public:
-    struct hashNode {
-        string key;
-        string value;
-    };
 
     Slist<hashNode>* buckets;
     size_t capacity;
@@ -20,7 +21,7 @@ public:
 
     // полиномиальная хф
     // hash(str) = (str0 * p^0 + str1 * p^1 + ... + str(n-1) * p^(n-1))
-    // p - простое число, str - строка, str(n-i) - символ (letter)
+    // p - простое число, str - строка, str(i) - символ (letter)
     size_t hash(const string& str) const {
         if (str.empty()) throw invalid_argument("The key cannot be empty!! (HASH ERROR)\n");
 
@@ -66,6 +67,7 @@ public:
         delete[] buckets;
     }
 
+
     void insert(const string& key, const string& value) {
 
         if (key.empty() || value.empty()) throw invalid_argument("Key and value needed! (INSERT ERROR)\n");
@@ -78,9 +80,11 @@ public:
         Slist<hashNode> temp;
         bool repeatingElement = false;
 
-        while (!buckets[idx].isEmpty()) {
+        while (!(buckets[idx].isEmpty())) {
             hashNode item = buckets[idx].headData();
             buckets[idx].deleteHead();
+
+
             if (item.key == key) {
                 item.value = value;
                 repeatingElement = true;
@@ -88,12 +92,12 @@ public:
             temp.pushHead(item);
         }
 
-        while (!temp.isEmpty()) {
+        while (!(temp.isEmpty())) {
             buckets[idx].pushHead(temp.headData());
             temp.deleteHead();
         }
 
-        if (!repeatingElement) {
+        if (!(repeatingElement)) {
             buckets[idx].pushHead(hashNode{key, value});
             size++;
         }
