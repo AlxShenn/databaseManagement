@@ -38,7 +38,7 @@ T* getContainer(const string& name, T** containers, string* names, int& count) {
     if (count >= MAXNAMED) {
         throw out_of_range("Reached maximum number of containers!\n");
     }
-    containers[count] = new T();
+    containers[count] = new T;
     names[count] = name;
     return containers[count++];
 }
@@ -92,7 +92,7 @@ void requestProcessing(const string& request) {
             string element;
             if (targetSet && input >> element) {
                 try {
-                    targetSet->get(element);
+                    targetSet->contains(element);
                     cout << "TRUE" << endl;
                 } catch (...) {
                     cout << "FALSE" << endl;
@@ -206,7 +206,7 @@ void saveToFile(const string& filename) {
     if (!outputStream) return;
 
     string* elementBuffer = new string[MAXELEMENTS];
-    HashTable::hashNode* pairBuffer = new HashTable::hashNode[MAXELEMENTS];
+    hashNode* pairBuffer = new hashNode[MAXELEMENTS];
 
     for (int i = 0; i < setCount; ++i) {
         int elementCount = 0;
@@ -216,7 +216,7 @@ void saveToFile(const string& filename) {
             for (int j = 0; j < elementCount; ++j) {
                 outputStream << " " << elementBuffer[j];
             }
-            outputStream << "\n";
+            outputStream << endl;
         }
     }
 
@@ -228,7 +228,7 @@ void saveToFile(const string& filename) {
             for (int j = 0; j < elementCount; ++j) {
                 outputStream << " " << elementBuffer[j];
             }
-            outputStream << "\n";
+            outputStream << endl;
         }
     }
 
@@ -240,7 +240,7 @@ void saveToFile(const string& filename) {
             for (int j = 0; j < elementCount; ++j) {
                 outputStream << " " << elementBuffer[j];
             }
-            outputStream << "\n";
+            outputStream << endl;
         }
     }
 
@@ -252,7 +252,7 @@ void saveToFile(const string& filename) {
             for (int j = 0; j < pairCount; ++j) {
                 outputStream << " " << pairBuffer[j].key << " " << pairBuffer[j].value;
             }
-            outputStream << "\n";
+            outputStream << endl;
         }
     }
 
@@ -279,10 +279,11 @@ void loadFromFile(const string& filename) {
         } 
         else if (containerType == "STACK") {
             Stack<string>* targetStack = getContainer(containerName, stacks, stackNames, stackCount);
-            if (elementCount > 0) {
-                string* stackBuffer = new string[elementCount];
-            }
-            string* stackBuffer = new string[1];
+
+            if (elementCount <= 0) continue;
+
+
+            string* stackBuffer = new string[elementCount];
             for (int i = 0; i < elementCount; ++i) {
                 inputStream >> stackBuffer[i];
             }
