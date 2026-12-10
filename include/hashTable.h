@@ -161,12 +161,28 @@ public:
         if (removed == 0) throw out_of_range("Coudn't find the key!");
     }
 
-    void getPairs(hashNode* out, int maxCount, int& count) const {
-        count = 0;
-        for (size_t i = 0; i < capacity && count < maxCount; ++i) {
-            int localCount = 0;
-            buckets[i].getAll(out + count, maxCount - count, localCount);
-            count += localCount;
+    size_t getSize() const { return size; }
+
+    void serialize(ostream& out) const {
+        bool first = true;
+
+        for (size_t i = 0; i < capacity; ++i) {
+            auto curr = buckets[i].getHead();
+            while (curr != nullptr) {
+                if (!first) out << " ";
+                out << curr->data.key << " " << curr->data.value;
+                first = false;
+
+                curr = curr->next;
+            }
+        }
+    }
+
+    void deserialize(istream& instream, int count) {
+        for (int i = 0; i < count; ++i) {
+            string k, v;
+            instream >> k >> v;
+            insert(k, v);
         }
     }
 };

@@ -4,7 +4,8 @@ using namespace std;
 
 template <typename T>
 class Slist {
-private:
+
+public:
     struct Node {
         T data;
         Node* next;
@@ -13,7 +14,7 @@ private:
     };
     Node* head;
 
-public:
+
     Slist() : head(nullptr) {}
     ~Slist() {
         while (head) {
@@ -21,6 +22,10 @@ public:
             head= head->next;
             delete temp;
         }
+    }
+
+    Node* getHead() const { 
+        return head; 
     }
 
     void pushHead(const T& value) {
@@ -136,14 +141,5 @@ public:
     T headData() const {
         if (!head) throw "List is empty!!";
         return head->data;
-    }
-
-    void getAll(T* out, int maxCount, int& count) const {
-        count = 0;
-        Node* current = head;
-        while (current && count < maxCount) {
-            out[count++] = current->data;
-            current = current->next;
-        }
     }
 };

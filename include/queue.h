@@ -50,12 +50,30 @@ public:
 
     bool isEmpty() const { return head == nullptr; }
 
-    void getAll(T* out, int maxCount, int& count) const {
-        count = 0;
-        Node* current = head;
-        while (current && count < maxCount) {
-            out[count++] = current->data;
-            current = current->next;
+    int getSize() const {
+        int count = 0;
+        Node* curr = head;
+        while (curr) { ++count; curr = curr->next; }
+        return count;
+    }
+
+    void serialize(ostream& out) const {
+        bool first = true;
+        Node* curr = head;
+        while (curr != nullptr) {
+            if (!first) out << " ";
+            out << curr->data;
+            first = false;
+
+            curr = curr->next;
+        }
+    }
+
+    void deserialize(std::istream& in, int count) {
+        for (int i = 0; i < count; ++i) {
+            T element;
+            in >> element;
+            push(element);
         }
     }
 };

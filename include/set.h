@@ -155,17 +155,28 @@ public:
         return found;
     }
 
-    void getAllKeys(string* out, int maxCount, int& count) const {
-        count = 0;
-        for (size_t i = 0; i < capacity && count < maxCount; ++i) {
-            int localCount = 0;
+    size_t getSize() const { return size; }
 
-            setNode* tempBuffer = new setNode[maxCount-count];
-            buckets[i].getAll(tempBuffer, maxCount-count, localCount);
-            for (int j = 0; j < localCount; ++j) {
-                out[count++] = tempBuffer[j].key;
+    void serialize(ostream& out) const {
+        bool first = true;
+        
+        for (size_t i = 0; i < capacity; ++i) {
+            auto curr = buckets[i].getHead();
+            while (curr != nullptr) {
+                if (!first) out << " ";
+                out << curr->data.key;
+                first = false;
+
+                curr = curr->next;
             }
-            delete[] tempBuffer;
+        }
+    }
+
+    void deserialize(std::istream& in, int count) {
+        for (int i = 0; i < count; ++i) {
+            std::string element;
+            in >> element;
+            add(element);
         }
     }
 };
