@@ -201,112 +201,43 @@ void requestProcessing(const string& request) {
     }
 }
 
+template <typename T>
+void getContainers(ofstream& file, const string& typeOfContainer, T** containers, const string* names, int count) {
+    for (int i = 0; i < count; ++i) {
+        if (containers[i]->getSize() > 0) {
+            file << typeOfContainer << " " << names[i] << " " << containers[i]->getSize() << " ";
+            containers[i]->serialize(file);
+            file << "\n";
+        }
+    }
+}
+
 void saveToFile(const string& filename) {
-    ofstream outputStream(filename);
-    if (!outputStream) return;
+    ofstream file(filename);
+    if (!file.is_open()) return;
 
-    string* elementBuffer = new string[MAXELEMENTS];
-    hashNode* pairBuffer = new hashNode[MAXELEMENTS];
-
-    for (int i = 0; i < setCount; ++i) {
-        int elementCount = 0;
-        sets[i]->getAllKeys(elementBuffer, MAXELEMENTS, elementCount);
-        if (elementCount > 0) {
-            outputStream << "SET " << setNames[i] << " " << elementCount;
-            for (int j = 0; j < elementCount; ++j) {
-                outputStream << " " << elementBuffer[j];
-            }
-            outputStream << endl;
-        }
-    }
-
-    for (int i = 0; i < stackCount; ++i) {
-        int elementCount = 0;
-        stacks[i]->getAll(elementBuffer, MAXELEMENTS, elementCount);
-        if (elementCount > 0) {
-            outputStream << "STACK " << stackNames[i] << " " << elementCount;
-            for (int j = 0; j < elementCount; ++j) {
-                outputStream << " " << elementBuffer[j];
-            }
-            outputStream << endl;
-        }
-    }
-
-    for (int i = 0; i < queueCount; ++i) {
-        int elementCount = 0;
-        queues[i]->getAll(elementBuffer, MAXELEMENTS, elementCount);
-        if (elementCount > 0) {
-            outputStream << "QUEUE " << queueNames[i] << " " << elementCount;
-            for (int j = 0; j < elementCount; ++j) {
-                outputStream << " " << elementBuffer[j];
-            }
-            outputStream << endl;
-        }
-    }
-
-    for (int i = 0; i < hashCount; ++i) {
-        int pairCount = 0;
-        hashes[i]->getPairs(pairBuffer, MAXELEMENTS, pairCount);
-        if (pairCount > 0) {
-            outputStream << "HASH " << hashNames[i] << " " << pairCount;
-            for (int j = 0; j < pairCount; ++j) {
-                outputStream << " " << pairBuffer[j].key << " " << pairBuffer[j].value;
-            }
-            outputStream << endl;
-        }
-    }
-
-    delete[] elementBuffer;
-    delete[] pairBuffer;
+    getContainers(file, "SET", sets,setNames, setCount);
+    getContainers(file, "STACK",stacks, stackNames, stackCount);
+    getContainers(file, "QUEUE", queues, queueNames, queueCount);
+    getContainers(file, "HASH", hashes, hashNames, hashCount);
 }
 
 void loadFromFile(const string& filename) {
-    ifstream inputStream(filename);
-    if (!inputStream) return;
+    ifstream file(filename);
+    if (!file.is_open()) return;
 
-    string containerType, containerName;
-    int elementCount;
+    string typeOfContainer, name;
+    int count;
 
-    while (inputStream >> containerType >> containerName >> elementCount) {
-        
-        if (containerType == "SET") {
-            Set* targetSet = getContainer(containerName, sets, setNames, setCount);
-            for (int i = 0; i < elementCount; ++i) {
-                string element;
-                inputStream >> element;
-                targetSet->add(element);
-            }
-        } 
-        else if (containerType == "STACK") {
-            Stack<string>* targetStack = getContainer(containerName, stacks, stackNames, stackCount);
-
-            if (elementCount <= 0) continue;
-
-
-            string* stackBuffer = new string[elementCount];
-            for (int i = 0; i < elementCount; ++i) {
-                inputStream >> stackBuffer[i];
-            }
-            for (int i = elementCount - 1; i >= 0; --i) {
-                targetStack->stackPush(stackBuffer[i]);
-            }
-            delete[] stackBuffer;
-        } 
-        else if (containerType == "QUEUE") {
-            Queue<string>* targetQueue = getContainer(containerName, queues, queueNames, queueCount);
-            for (int i = 0; i < elementCount; ++i) {
-                string element;
-                inputStream >> element;
-                targetQueue->push(element);
-            }
-        } 
-        else if (containerType == "HASH") {
-            HashTable* targetHash = getContainer(containerName, hashes, hashNames, hashCount);
-            for (int i = 0; i < elementCount; ++i) {
-                string hashKey, hashValue;
-                inputStream >> hashKey >> hashValue;
-                targetHash->insert(hashKey, hashValue);
-            }
+    while (file >> typeOfContainer >> name >> count) {
+        if (typeOfContainer == "SET") {
+            getContainer(name, sets, setNames, setCount)->deserialize(file, count);
+        } else if (typeOfContainer == "STACK") {
+            getContainer(name, stacks, stackNames, stackCount)->deserialize(file, count);
+        } else if (typeOfContainer == "QUEUE") {
+            getContainer(name, queues, queueNames, queueCount)->deserialize(file, count);
+        } else if (typeOfContainer == "HASH") {
+            getContainer(name, hashes, hashNames, hashCount)->deserialize(file, count);
         }
     }
 }
