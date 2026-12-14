@@ -50,6 +50,8 @@ public:
 
     bool isEmpty() const { return head == nullptr; }
 
+
+    
     int getSize() const {
         int count = 0;
         Node* curr = head;
@@ -69,7 +71,7 @@ public:
         }
     }
 
-    void deserialize(std::istream& in, int count) {
+    void deserialize(istream& in, int count) {
         for (int i = 0; i < count; ++i) {
             T element;
             in >> element;
